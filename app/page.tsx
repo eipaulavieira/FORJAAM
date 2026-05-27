@@ -11,9 +11,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<{ msg: string; type?: string } | null>(null)
   const [result, setResult] = useState<FullAnalysis | null>(null)
-  const [activeTab, setActiveTab] = useState<"produto" | "analise">("produto")
 
-  // Investimento calculado automaticamente: custo × lote
   const custoNum = parseFloat(custo.replace(",", ".")) || 0
   const loteNum = parseInt(lote) || 0
   const investimentoCalculado = custoNum > 0 && loteNum > 0 ? custoNum * loteNum : null
@@ -34,7 +32,6 @@ export default function Home() {
           url: url.trim(),
           custoUnitario: custoNum,
           quantidadeLote: loteNum > 0 ? loteNum : undefined,
-          // investimentoInicial sempre calculado pelo backend: custoUnitario × lote
         }),
       })
 
@@ -44,7 +41,6 @@ export default function Home() {
         setError({ msg: data.error ?? "Erro desconhecido.", type: data.errorType })
       } else {
         setResult(data.data)
-        setActiveTab("produto")
       }
     } catch {
       setError({ msg: "Falha de conexão. Verifique sua internet e tente novamente." })
@@ -55,7 +51,8 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-[#FAFAF8]">
-      {/* Header */}
+
+      {/* ── Header ─────────────────────────────────────────────────────── */}
       <header className="border-b border-gray-200 bg-white/90 backdrop-blur-sm sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -71,7 +68,8 @@ export default function Home() {
       </header>
 
       <div className="max-w-4xl mx-auto px-4 py-8 sm:py-12">
-        {/* Hero */}
+
+        {/* ── Hero ───────────────────────────────────────────────────────── */}
         <div className="text-center mb-10">
           <h1 className="text-3xl sm:text-4xl font-bold text-black mb-3 leading-tight">
             Análise de Viabilidade FBA{" "}
@@ -83,7 +81,7 @@ export default function Home() {
           </p>
         </div>
 
-        {/* Formulário */}
+        {/* ── Formulário ─────────────────────────────────────────────────── */}
         <form
           onSubmit={handleAnalyze}
           className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm mb-8"
@@ -108,9 +106,7 @@ export default function Home() {
                 Custo unitário (R$) *
               </label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
-                  R$
-                </span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">R$</span>
                 <input
                   type="number"
                   value={custo}
@@ -142,15 +138,11 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Preview do investimento calculado */}
+          {/* Capital calculado */}
           <div className={`rounded-xl px-4 py-3 mb-6 flex items-center justify-between text-sm transition-all ${
-            investimentoCalculado
-              ? "bg-black text-white"
-              : "bg-gray-100 text-gray-400"
+            investimentoCalculado ? "bg-black text-white" : "bg-gray-100 text-gray-400"
           }`}>
-            <span className="font-medium">
-              💰 Capital necessário para o lote
-            </span>
+            <span className="font-medium">💰 Capital necessário para o lote</span>
             <span className="font-bold text-base">
               {investimentoCalculado
                 ? `R$ ${investimentoCalculado.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`
@@ -165,41 +157,16 @@ export default function Home() {
           >
             {loading ? (
               <>
-                <svg
-                  className="animate-spin w-4 h-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  />
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                  />
+                <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
                 Analisando produto...
               </>
             ) : (
               <>
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                  />
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                 </svg>
                 Analisar Produto
               </>
@@ -207,78 +174,40 @@ export default function Home() {
           </button>
         </form>
 
-        {/* Erro */}
+        {/* ── Erro ───────────────────────────────────────────────────────── */}
         {error && (
-          <div
-            className={`rounded-xl p-4 mb-8 border flex gap-3 ${
-              error.type === "BLOCKED"
-                ? "bg-amber-50 border-amber-200 text-amber-800"
-                : "bg-red-50 border-red-200 text-red-800"
-            }`}
-          >
-            <span className="text-lg flex-shrink-0">
-              {error.type === "BLOCKED" ? "⚠️" : "❌"}
-            </span>
+          <div className={`rounded-xl p-4 mb-8 border flex gap-3 ${
+            error.type === "BLOCKED"
+              ? "bg-amber-50 border-amber-200 text-amber-800"
+              : "bg-red-50 border-red-200 text-red-800"
+          }`}>
+            <span className="text-lg flex-shrink-0">{error.type === "BLOCKED" ? "⚠️" : "❌"}</span>
             <div>
               <p className="font-semibold text-sm mb-0.5">
-                {error.type === "BLOCKED"
-                  ? "Amazon bloqueou a requisição"
-                  : error.type === "NOT_AMAZON"
-                  ? "URL inválida"
-                  : error.type === "PRODUCT_NOT_FOUND"
-                  ? "Produto não encontrado"
+                {error.type === "BLOCKED" ? "Amazon bloqueou a requisição"
+                  : error.type === "NOT_AMAZON" ? "URL inválida"
+                  : error.type === "PRODUCT_NOT_FOUND" ? "Produto não encontrado"
                   : "Erro ao analisar"}
               </p>
               <p className="text-sm opacity-80">{error.msg}</p>
               {error.type === "BLOCKED" && (
                 <p className="text-xs mt-2 opacity-70">
-                  💡 Aguarde alguns minutos e tente novamente, ou tente com
-                  outro link do mesmo produto.
+                  💡 Aguarde alguns minutos e tente novamente.
                 </p>
               )}
             </div>
           </div>
         )}
 
-        {/* Resultados com Tabs */}
-        {result && (
-          <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
-            <div className="flex border-b border-gray-200">
-              <button
-                onClick={() => setActiveTab("produto")}
-                className={`flex-1 py-4 text-sm font-semibold transition-all ${
-                  activeTab === "produto"
-                    ? "text-black border-b-2 border-black"
-                    : "text-gray-400 hover:text-gray-600"
-                }`}
-              >
-                📦 Dados do Produto
-              </button>
-              <button
-                onClick={() => setActiveTab("analise")}
-                className={`flex-1 py-4 text-sm font-semibold transition-all ${
-                  activeTab === "analise"
-                    ? "text-black border-b-2 border-black"
-                    : "text-gray-400 hover:text-gray-600"
-                }`}
-              >
-                📊 Análise Financeira
-              </button>
-            </div>
-            <AnalysisResults result={result} activeTab={activeTab} />
-          </div>
-        )}
+        {/* ── Resultados — página única, sem tabs ────────────────────────── */}
+        {result && <AnalysisResults result={result} />}
 
-        {/* Footer */}
+        {/* ── Footer ─────────────────────────────────────────────────────── */}
         <footer className="mt-16 text-center text-xs text-gray-400 pb-8">
-          <p>
-            FORJAAM usa apenas dados públicos visíveis na página Amazon. Não
-            viola os Termos de Uso.
-          </p>
-          <p className="mt-1">
-            Os valores são estimativas baseadas em fórmulas do mercado FBA.
-          </p>
+          <p>FORJAAM usa apenas dados públicos visíveis na página Amazon. Não viola os Termos de Uso.</p>
+          <p className="mt-1">Os valores são estimativas baseadas em fórmulas do mercado FBA.</p>
         </footer>
+
       </div>
     </main>
   )
