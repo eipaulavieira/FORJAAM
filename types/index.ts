@@ -9,6 +9,9 @@ export interface AmazonProduct {
   pesoGramas: number
   dimensoes: string
   imageUrl?: string
+  vendasMesReal?: number   // "X compras no mês passado" extraído da página
+  bsr?: number             // Best Seller Rank
+  bsrCategoria?: string    // Categoria do BSR
 }
 
 export interface AnalysisInput {
@@ -45,6 +48,7 @@ export interface SalesEstimate {
   lucroLiquidoMes: number
   faturamentoAnual: number
   lucroAnual: number
+  fonteVendas: 'real' | 'estimado'
 }
 
 export interface ROIAnalysis {

@@ -105,26 +105,35 @@ function getDefaultConversionRate(categoria: string): number {
 function estimateMonthlySales(
   reviews: number,
   categoria: string,
-  taxaConversaoCustom?: number
-): { pessimista: number; realista: number; otimista: number; taxaConversao: number } {
+  taxaConversaoCustom?: number,
+  vendasReais?: number        // "X compras no mês passado" extraído da página
+): { pessimista: number; realista: number; otimista: number; taxaConversao: number; fonteVendas: 'real' | 'estimado' } {
   const taxaConversao = taxaConversaoCustom ?? getDefaultConversionRate(categoria)
 
-  // Estima velocidade de reviews por mês
-  // Assume produto no mercado há ~18 meses (estimativa conservadora)
-  const mesesNoMercado = reviews > 2000 ? 24 : reviews > 500 ? 18 : 12
+  // Se Amazon forneceu dados reais de compras no mês, usar diretamente
+  if (vendasReais && vendasReais > 0) {
+    return {
+      pessimista: Math.round(vendasReais * 0.7),
+      realista: vendasReais,
+      otimista: Math.round(vendasReais * 1.4),
+      taxaConversao,
+      fonteVendas: 'real',
+    }
+  }
+
+  // Estimativa via fórmula Keepa quando não há dado direto
+  // "Cada 0,04% dos compradores deixa review" → vendas = reviewsPerMes / 0.04
+  const mesesNoMercado = reviews > 5000 ? 36 : reviews > 2000 ? 24 : reviews > 500 ? 18 : 12
   const reviewsPerMes = reviews / mesesNoMercado
-
-  // Taxa de conversão review→venda: clientes que compram e deixam review
-  // Geralmente 3-5% dos compradores deixam review
-  const reviewRate = 0.04 // 4% dos compradores deixam review
-
-  const vendasEstimadasMes = Math.round(reviewsPerMes / reviewRate)
+  const reviewRate = 0.04
+  const vendasEstimadasMes = Math.max(1, Math.round(reviewsPerMes / reviewRate))
 
   return {
     pessimista: Math.round(vendasEstimadasMes * 0.6),
     realista: vendasEstimadasMes,
     otimista: Math.round(vendasEstimadasMes * 1.5),
     taxaConversao,
+    fonteVendas: 'estimado',
   }
 }
 
@@ -147,7 +156,7 @@ export function calculateAnalysis(
   investimentoInicial?: number,
   quantidadeLote?: number
 ): Omit<FullAnalysis, 'produto'> {
-  const { preco, reviews, pesoGramas, categoria } = produto
+  const { preco, reviews, pesoGramas, categoria, vendasMesReal } = produto
 
   // ── Custos ──────────────────────────────────────────────────────────────
   const refRate = getReferenceFeeRate(categoria)
@@ -177,10 +186,11 @@ export function calculateAnalysis(
   }
 
   // ── Vendas ──────────────────────────────────────────────────────────────
-  const { pessimista, realista, otimista, taxaConversao } = estimateMonthlySales(
+  const { pessimista, realista, otimista, taxaConversao, fonteVendas } = estimateMonthlySales(
     reviews,
     categoria,
-    taxaConversaoCustom
+    taxaConversaoCustom,
+    vendasMesReal
   )
 
   const faturamentoBrutoMes = preco * realista
@@ -199,6 +209,7 @@ export function calculateAnalysis(
     lucroLiquidoMes,
     faturamentoAnual,
     lucroAnual,
+    fonteVendas,
   }
 
   // ── ROI ─────────────────────────────────────────────────────────────────
