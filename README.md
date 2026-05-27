@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FORJAAM — Análise FBA Amazon
 
-## Getting Started
+> Analise a viabilidade de qualquer produto FBA da Amazon em segundos.
 
-First, run the development server:
+## O que é?
+
+FORJAAM extrai dados públicos de produtos da Amazon (preço, avaliações, peso, categoria) e calcula automaticamente:
+
+- 💰 **Lucro por unidade** — após taxas FBA, comissão e impostos
+- 📊 **Margem de lucro** em %
+- 📈 **Vendas estimadas/mês** — usando fórmula baseada no mercado Keepa
+- 🎯 **ROI e Payback** — baseado no seu investimento inicial
+- ✅ **Viabilidade** — MUITO BOA / BOA / OK / FRACA
+
+## Stack
+
+- **Next.js 15** (App Router) + TypeScript
+- **Tailwind CSS 4**
+- **Cheerio** — parsing de HTML server-side
+
+## Setup local
 
 ```bash
+# 1. Clone o repositório
+git clone https://github.com/SEU_USUARIO/FORJAAM.git
+cd FORJAAM
+
+# 2. Instale as dependências
+npm install
+
+# 3. Rode o servidor de desenvolvimento
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Acesse **http://localhost:3000** 🎉
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Como usar
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Abra qualquer produto na Amazon (amazon.com.br ou amazon.com)
+2. Copie a URL do produto
+3. Cole no campo "Link do produto Amazon"
+4. Informe o **seu custo unitário** (o que você paga pelo produto)
+5. Opcionalmente: investimento inicial e tamanho do lote
+6. Clique em **"Analisar Produto"**
+7. Veja os resultados nas abas **Dados do Produto** e **Análise Financeira**
 
-## Learn More
+## Cálculos
 
-To learn more about Next.js, take a look at the following resources:
+| Item | Fonte |
+|------|-------|
+| Taxa de Referência | 12-17% por categoria (padrão Amazon Brasil) |
+| Taxa FBA | Baseada no peso (R$ 14 - R$ 50+) |
+| Impostos | 20% fixo (ICMS + PIS/COFINS) |
+| Estimativa de vendas | Fórmula Keepa: reviews ÷ velocidade ÷ taxa de review |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy na Vercel
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Conecte o repositório GitHub diretamente no [dashboard da Vercel](https://vercel.com).
 
-## Deploy on Vercel
+## Roadmap
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- [x] MVP: análise via URL
+- [ ] Extensão Chrome
+- [ ] Autenticação (Google/Email)
+- [ ] Histórico de análises
+- [ ] Planos PRO com Stripe
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Aviso Legal
+
+FORJAAM usa apenas **dados públicos visíveis** na página da Amazon, da mesma forma que qualquer usuário os veria. Não viola os Termos de Uso da Amazon.
