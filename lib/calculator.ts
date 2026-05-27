@@ -153,7 +153,6 @@ export function calculateAnalysis(
   produto: AmazonProduct,
   custoUnitario: number,
   taxaConversaoCustom?: number,
-  investimentoInicial?: number,
   quantidadeLote?: number
 ): Omit<FullAnalysis, 'produto'> {
   const { preco, reviews, pesoGramas, categoria, vendasMesReal } = produto
@@ -213,8 +212,9 @@ export function calculateAnalysis(
   }
 
   // ── ROI ─────────────────────────────────────────────────────────────────
+  // investimento = sempre custo × lote (sem campo livre no front)
   const lote = quantidadeLote ?? Math.max(50, Math.round(realista * 2))
-  const investimento = investimentoInicial ?? custoUnitario * lote
+  const investimento = custoUnitario * lote
 
   const tempoEsgotarMeses = realista > 0 ? lote / realista : 0
   const lucroAcumulado = lucroUnidade * lote

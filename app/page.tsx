@@ -7,12 +7,16 @@ import AnalysisResults from "@/components/AnalysisResults"
 export default function Home() {
   const [url, setUrl] = useState("")
   const [custo, setCusto] = useState("")
-  const [investimento, setInvestimento] = useState("")
   const [lote, setLote] = useState("")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<{ msg: string; type?: string } | null>(null)
   const [result, setResult] = useState<FullAnalysis | null>(null)
   const [activeTab, setActiveTab] = useState<"produto" | "analise">("produto")
+
+  // Investimento calculado automaticamente: custo × lote
+  const custoNum = parseFloat(custo.replace(",", ".")) || 0
+  const loteNum = parseInt(lote) || 0
+  const investimentoCalculado = custoNum > 0 && loteNum > 0 ? custoNum * loteNum : null
 
   async function handleAnalyze(e: React.FormEvent) {
     e.preventDefault()
@@ -28,11 +32,9 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           url: url.trim(),
-          custoUnitario: parseFloat(custo.replace(",", ".")),
-          investimentoInicial: investimento
-            ? parseFloat(investimento.replace(",", "."))
-            : undefined,
-          quantidadeLote: lote ? parseInt(lote) : undefined,
+          custoUnitario: custoNum,
+          quantidadeLote: loteNum > 0 ? loteNum : undefined,
+          // investimentoInicial sempre calculado pelo backend: custoUnitario × lote
         }),
       })
 
@@ -100,7 +102,7 @@ export default function Home() {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1.5">
                 Custo unitário (R$) *
@@ -120,45 +122,40 @@ export default function Home() {
                   className="w-full pl-9 pr-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent transition-all"
                 />
               </div>
-              <p className="text-xs text-gray-400 mt-1">O que você paga pelo produto</p>
+              <p className="text-xs text-gray-400 mt-1">O que você paga por 1 unidade</p>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Investimento inicial (R$)
-              </label>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
-                  R$
-                </span>
-                <input
-                  type="number"
-                  value={investimento}
-                  onChange={(e) => setInvestimento(e.target.value)}
-                  placeholder="Opcional"
-                  min="0"
-                  step="0.01"
-                  className="w-full pl-9 pr-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent transition-all"
-                />
-              </div>
-              <p className="text-xs text-gray-400 mt-1">Para cálculo do ROI</p>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Qtd. do lote (unidades)
+                Quantidade do lote (unidades)
               </label>
               <input
                 type="number"
                 value={lote}
                 onChange={(e) => setLote(e.target.value)}
-                placeholder="Opcional"
+                placeholder="Ex: 100"
                 min="1"
                 step="1"
                 className="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent transition-all"
               />
-              <p className="text-xs text-gray-400 mt-1">Tamanho do primeiro pedido</p>
+              <p className="text-xs text-gray-400 mt-1">Quantas unidades no primeiro pedido</p>
             </div>
+          </div>
+
+          {/* Preview do investimento calculado */}
+          <div className={`rounded-xl px-4 py-3 mb-6 flex items-center justify-between text-sm transition-all ${
+            investimentoCalculado
+              ? "bg-black text-white"
+              : "bg-gray-100 text-gray-400"
+          }`}>
+            <span className="font-medium">
+              💰 Capital necessário para o lote
+            </span>
+            <span className="font-bold text-base">
+              {investimentoCalculado
+                ? `R$ ${investimentoCalculado.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`
+                : "— preencha custo e lote"}
+            </span>
           </div>
 
           <button

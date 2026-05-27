@@ -6,7 +6,7 @@ import { AnalyzeResponse } from '@/types'
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
-    const { url, custoUnitario, taxaConversaoCustom, investimentoInicial, quantidadeLote } = body
+    const { url, custoUnitario, taxaConversaoCustom, quantidadeLote } = body
 
     if (!url || typeof url !== 'string') {
       return NextResponse.json<AnalyzeResponse>({
@@ -28,11 +28,11 @@ export async function POST(req: NextRequest) {
     const produto = await scrapeAmazonProduct(url)
 
     // 2. Calcular análise
+    // investimentoInicial é sempre derivado: custoUnitario × quantidadeLote (nunca vem do front)
     const { custos, vendas, roi } = calculateAnalysis(
       produto,
       custoUnitario,
       taxaConversaoCustom,
-      investimentoInicial,
       quantidadeLote
     )
 
